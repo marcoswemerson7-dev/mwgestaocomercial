@@ -8,7 +8,7 @@ begin
  if exists(select 1 from public.comercial_folhas where estabelecimento_id=p_unidade and competencia=p_mes) then raise exception 'Folha já registrada'; end if;
  if jsonb_typeof(p_ajustes) is distinct from 'object' then raise exception 'Ajustes inválidos'; end if;
  with base as (
- select f.id,f.nome,f.salario,(select count(distinct a.data) from public.comercial_frequencia a where a.estabelecimento_id=p_unidade and a.funcionario_id=f.id and a.tipo in ('presenca','atraso') and a.data>=p_mes and a.data<p_mes+interval '1 month') dias_trabalhados,(select count(distinct a.data) from public.comercial_frequencia a where a.estabelecimento_id=p_unidade and a.funcionario_id=f.id and a.tipo='injustificada' and a.data>=p_mes and a.data<p_mes+interval '1 month') faltas,
+ select f.id,f.nome,f.matricula,f.cargo,f.salario,(select count(distinct a.data) from public.comercial_frequencia a where a.estabelecimento_id=p_unidade and a.funcionario_id=f.id and a.tipo in ('presenca','atraso') and a.data>=p_mes and a.data<p_mes+interval '1 month') dias_trabalhados,(select count(distinct a.data) from public.comercial_frequencia a where a.estabelecimento_id=p_unidade and a.funcionario_id=f.id and a.tipo='injustificada' and a.data>=p_mes and a.data<p_mes+interval '1 month') faltas,
  (select count(distinct a.data) from public.comercial_frequencia a where a.estabelecimento_id=p_unidade and a.funcionario_id=f.id and a.tipo='justificada' and a.data>=p_mes and a.data<p_mes+interval '1 month') dias_justificados,
  coalesce((p_ajustes->f.id::text->>'dias_remunerados_adicionais')::integer,0) dias_remunerados_adicionais,
  coalesce((p_ajustes->f.id::text->>'bonus')::numeric,0) bonus,coalesce((p_ajustes->f.id::text->>'discount')::numeric,0) desconto
