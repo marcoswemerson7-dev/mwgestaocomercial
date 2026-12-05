@@ -10,7 +10,7 @@ function valorPorExtenso(value:number):string {
  const reais=Math.floor(cents/100),rest=cents%100;return (reais?words(reais)+(reais===1?" real":" reais"):rest?"":"zero reais")+(rest?(reais?" e ":"")+words(rest)+(rest===1?" centavo":" centavos"):"");
 }
 type Unit={id:string;nome:string;slug:string;cnpj?:string|null;endereco?:string|null;razao_social?:string|null};
-const payrollCompany=(u:Unit)=>({name:u.razao_social?.trim()||u.nome,cnpj:u.cnpj?.trim()||"",address:u.endereco?.trim()||""});
+const payrollCompany=(u:Unit)=>{const shared=["supermercado","acai"].includes(u.slug);return {name:u.razao_social?.trim()||(shared?"SUPERMERCADO E AÇAITERIA VITÓRIA LTDA":u.nome),cnpj:u.cnpj?.trim()||(shared?"88.445.203/0001-10":""),address:u.endereco?.trim()||(shared?"R. Inácio Martins de Loiola, 8N — Bela Vista — Ribeiro Gonçalves/PI":"")}};
 const matriculaLabel=(v?:number|null)=>v==null?"—":String(v).padStart(4,"0");
 type Employee={matricula?:number|null;id:string;estabelecimento_id:string;nome:string;cargo:string;salario:number;admissao:string;ativo:boolean;cpf?:string|null};
 type Absence={id:string;funcionario_id:string;data:string;tipo:string;observacao:string};
